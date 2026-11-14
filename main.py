@@ -1,68 +1,134 @@
+from ambiente_labirinto import Labirinto
+from memoria_aprendizagem import MemoriaAprendizagem
+from seleccao_accao_sofrega import SeleccaoAccaoSofrega
+from aprendizagem import AprendizagemSarsa, AprendizagemQLearning
+from algoritmo import AlgoritmoSarsa, AlgoritmoQLearning
+
 ###################################################################################
-## Classe Ambiente10Accoes e script de teste do SARSA
+## Labirinto: comparação entre SARSA e Q-Learning
 ###################################################################################
-# Teste da biblioteca com o problema das 10 ações. O ambiente tem um único estado
-# (s = 0) e cada ação a tem um valor real q*(a): a recompensa de cada tentativa é
-# uma amostra de uma distribuição normal com média q*(a) e variância 1. O agente
-# tem de estimar esses valores a partir das recompensas que vai observando.
-# O script treina o SARSA durante 3000 episódios e verifica se a melhor ação
-# (a ação 2, com q* = 2.0) foi aprendida.
+# Aplicação da biblioteca de aprendizagem por reforço a um robot que navega num
+# labirinto. Cada passo custa -1, uma armadilha custa -50 e chegar ao objectivo
+# dá uma recompensa positiva. O robot aprende a tabela Q(s, a) com cada algoritmo
+# e, em vários momentos do treino, mostra o caminho que faria com a melhor
+# acção conhecida, para se ver a política a evoluir.
 #
+# Os dois algoritmos só diferem no alvo J da aprendizagem:
+#   - SARSA (On-Policy): usa a acção a' que vai mesmo ser executada no estado
+#     seguinte, exploração incluída. Tende a aprender caminhos mais seguros.
+#   - Q-Learning (Off-Policy): usa a melhor acção conhecida do estado seguinte,
+#     max Q(s', a*). Tende a aprender o caminho óptimo, mesmo que seja mais arriscado.
 ###################################################################################
-# q_estrela
-# Valores médios reais q*(a) das 10 ações (índices 0 a 9). O máximo está na ação 2.
+# Mapas (P = início, O = objectivo, ▧ = parede, 🕱 = armadilha)
 #
-# iniciar()
-# Devolve o estado inicial, sempre s = 0.
+# MAPA_0
+# Mapa pequeno, baseado no exemplo dos slides "Aprendizagem de recolha de alvos".
 #
-# executar(a)
-# Gera a recompensa r = gauss(q_estrela[a], 1) e devolve (s_seguinte, r, final).
-# O estado seguinte é 0 e final é True, porque cada episódio tem um único passo
-# (logo J = r na aprendizagem).
+# MAPA_1 (teste 1): SARSA e Q-Learning aprendem.
+# Labirinto 12x12 com poucas armadilhas. Os dois algoritmos chegam a uma
+# política que leva ao objectivo.
 #
-# Script de teste
-# - Cria a biblioteca: ε = 0.1, α = 0.1 e γ = 0.9.
-# - Treina com sarsa.treinar(ambiente, 3000).
-# - Imprime, para cada ação, o valor real q*(a) ao lado da estimativa Q(0, a).
-# - Confirma com um assert que a ação com maior Q(0, a) é a ação 2.
+# MAPA_2 (teste 2): Q-Learning aprende; SARSA nem sempre.
+# Labirinto maior (15x15) e com mais armadilhas, em que a exploração pesa mais. O SARSA
+# aprende também com as acções de exploração (e as suas armadilhas), por isso pode
+# ter mais dificuldade em chegar ao objectivo. O Q-Learning aprende com a melhor ação.
 ###################################################################################
 # Fontes:
 #   MORGADO, Luis; Aprendizagem por reforço - Parte 1.pdf, ISEL 2026
-#   Claude: Criação de Teste e Debugging
+#   MORGADO, Luis; Aprendizagem por reforço - Parte 3.pdf, ISEL 2026
+#   Claude: Debugging
 ###################################################################################
 
-from random import gauss
 
-from memoria_aprendizagem import MemoriaAprendizagem
-from aprendizagem import Aprendizagem
-from seleccao_accao_sofrega import SeleccaoAccaoSofrega
-from algoritmo_sarsa import AlgoritmoSarsa
+MAPA_0 = [
+    "..........",
+    "..........",
+    "▧▧▧▧..O...",
+    "...▧.🕱▧▧▧▧",
+    "P..▧......",
+    "...▧......",
+    "...▧......",
+    "...▧▧▧▧▧.▧",
+    "...▧......",
+    ".......🕱..",
+]
+
+MAPA_1 = [
+    "P.........▧.",   
+    "..▧▧▧.▧▧..▧.",   
+    "......▧....▧",   
+    ".▧▧▧..▧.▧▧.▧",   
+    ".▧....▧....▧",  
+    ".▧.▧▧▧▧.▧▧..",  
+    ".▧.▧......▧.",  
+    "...▧.▧▧▧.▧.▧",   
+    ".▧.▧...▧...▧",   
+    ".▧...▧...🕱.▧",  
+    ".▧.▧.▧.▧▧▧.▧",  
+    "...🕱.....▧.O", 
+]
 
 
-class Ambiente10Accoes:
-    q_estrela = [0.2, -0.8, 2.0, 0.4, 1.0, -1.5, -0.3, -0.9, 0.8, -0.2]
+MAPA_2 = [
+    "...........▧...",   
+    ".▧▧▧▧▧.▧▧..▧.▧.",   
+    ".......▧...▧..▧",  
+    ".▧▧▧.▧.▧▧.▧▧..▧",   
+    ".▧...▧...▧.....",   
+    ".▧.▧.▧▧▧.▧.▧▧..",  
+    ".▧.▧.....▧.▧...",  
+    "P▧.▧▧▧▧▧▧..▧.▧.", 
+    ".▧.......▧.▧.▧O",  
+    ".▧▧▧.▧▧▧.▧..▧.▧",   
+    "...▧...▧...▧...",  
+    ".▧.▧.▧.▧▧▧..▧▧.",   
+    ".▧.▧.▧.......▧.",  
+    ".▧.🕱...▧▧▧▧▧.🕱.",   
+    "..▧........🕱...",   
+]
 
-    def iniciar(self):
-        return 0
 
-    def executar(self, a):
-        return 0, gauss(self.q_estrela[a], 1), True  # s', r, final
+MAPA = MAPA_2
+EPSILON, ALPHA, GAMMA = 0.1, 0.2, 0.95
+VISTAS = (1, 10, 50, 200, 500)
 
 
-ambiente = Ambiente10Accoes()
-accoes = list(range(10))
+def sel_algoritmo(metodo):
+    memoria = MemoriaAprendizagem()
+    selecao = SeleccaoAccaoSofrega(memoria, Labirinto.ACCOES, EPSILON)
+    if metodo == "SARSA":
+        return AlgoritmoSarsa(selecao, memoria, AprendizagemSarsa(memoria, ALPHA, GAMMA))
+    aprendizagem = AprendizagemQLearning(memoria, selecao, ALPHA, GAMMA)
+    return AlgoritmoQLearning(selecao, memoria, aprendizagem)
 
-memoria = MemoriaAprendizagem()
-selecao = SeleccaoAccaoSofrega(memoria, accoes, epsilon=0.1)
-aprendizagem = Aprendizagem(memoria, alpha=0.1, gamma=0.9)
-sarsa = AlgoritmoSarsa(selecao, memoria, aprendizagem)
 
-sarsa.treinar(ambiente, 3000)
+def mostrar_caminho(algoritmo):
+    setas = {"cima": "↑", "baixo": "↓", "esq": "←", "dir": "→"}
+    grelha = [list(linha) for linha in MAPA]
 
-print("acção   q*     Q")
-for a in accoes:
-    print(f"{a:4d} {ambiente.q_estrela[a]:6.2f} {sarsa.Q(0, a):6.2f}")
+    passos, final = algoritmo.executar_politica(Labirinto(MAPA), 50)
+    for (l, c), a, r in passos:
+        if grelha[l][c] == ".":
+            grelha[l][c] = setas[a]
+    armadilhas = sum(1 for _, _, r in passos if r == Labirinto.ARMADILHA)
 
-melhor = max(accoes, key=lambda a: sarsa.Q(0, a))
-assert melhor == 2, f"aprendeu a acção {melhor}, esperado 2"
-print("OK: a melhor acção foi aprendida")
+    for linha in grelha:
+        print("     " + " ".join(linha))
+    if final:
+        print(f"     chegou ao objectivo em {len(passos)} passos, {armadilhas} armadilhas")
+    else:
+        print(f"     não chegou ao objectivo ({len(passos)} passos, {armadilhas} armadilhas)")
+
+for metodo in ("SARSA", "Q-Learning"):
+    print(f"\n==================== {metodo} ====================")
+    algoritmo = sel_algoritmo(metodo)
+    ambiente = Labirinto(MAPA)
+    treinados = 0
+    for n_episodios in VISTAS:
+
+        algoritmo.treinar(ambiente, n_episodios - treinados)
+        treinados = n_episodios
+        ultimos = ambiente.retornos[-10:]
+        print(f"\n  Após {n_episodios} episódios "
+              f"(retorno médio dos últimos {len(ultimos)}: {sum(ultimos) / len(ultimos):.1f})")
+        mostrar_caminho(algoritmo)
