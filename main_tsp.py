@@ -31,7 +31,21 @@ from hill_climbing_reinicio import HillClimbingReinicioAleatorio
 from problema_tsp import ProblemaCaixeiroViajante
 from simulated_annealing import SimulatedAnnealing
 
-problema = ProblemaCaixeiroViajante(rng=Random(23))
+CIDADES = (
+        ("C0", (0, 0)),
+        ("C1", (1, 5)),
+        ("C2", (2, 2)),
+        ("C3", (3, 7)),
+        ("C4", (4, 1)),
+        ("C5", (5, 5)),
+        ("C6", (6, 2)),
+        ("C7", (7, 7)),
+        ("C8", (8, 1)),
+        ("C9", (9, 4)),
+        ("C10", (6, 10)),
+    )
+
+problema = ProblemaCaixeiroViajante(CIDADES, rng=Random(23))
 agenda = lambda t: 10.0 * (0.99 ** t)
 
 random.seed(31)
@@ -54,5 +68,5 @@ for nome, procura in metodos:
 print("=== Comparação final ===")
 print(f"{'Método':36} {'Distância':>12} {'Iterações':>12}  Rota")
 for nome, estado, distancia, iteracoes in resultados:
-    rota = " -> ".join(problema.CIDADES[i][0] for i in estado) + f" -> {problema.CIDADES[estado[0]][0]}"
+    rota = " -> ".join(problema.cidades[i][0] for i in estado) + f" -> {problema.cidades[estado[0]][0]}"
     print(f"{nome:36} {distancia:12.3f} {iteracoes:12d}  {rota}")

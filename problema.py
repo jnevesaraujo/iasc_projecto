@@ -1,22 +1,30 @@
 ###################################################################################
 ## Classe Problema
 ###################################################################################
-# Problema de procura local definido por um grafo explícito: cada estado tem um
-# valor e uma lista de sucessores. 
-#
-# Nota: classe modificada para ser utilizada como interface por ambos os problemas
+# Interface de qualquer problema de procura local / optimização. 
 #
 ###################################################################################
 # __init__
 # - estado_inicial: estado onde a procura começa.
-# - valores: dicionário estado -> valor 
-# - sucessores: dicionário estado -> lista de estados vizinhos.
+# - rng: gerador de números aleatórios (por omissão, o módulo random).
+#
+# gerar_estado_inicial()
+# Devolve um estado inicial. Na base devolve o estado_inicial; os problemas com
+# estados aleatórios redefinem-no (usado no reinício aleatório).
 #
 # avaliar(estado)
 # Devolve o valor do estado (função objectivo).
 #
 # sucessores(estado)
-# Devolve os vizinhos do estado; se não tiver nenhum, devolve uma lista vazia.
+# Devolve a lista de estados vizinhos. Cada problema tem de a redefinir.
+#
+# solucao(estado)
+# Verdadeiro se o estado for uma solução. Na base devolve sempre False, o que
+# significa "não se conhece um objectivo" (caso do caixeiro viajante).
+#
+# mostrar(estado, iteracao=None, T=None)
+# Escreve o estado e o seu valor; com iteracao e T acrescenta-os à linha (T é a
+# temperatura do Simulated Annealing).
 ###################################################################################
 # Fontes:
 #   MORGADO, Luis; Raciocínio automático - Parte 4.pdf, ISEL 2026

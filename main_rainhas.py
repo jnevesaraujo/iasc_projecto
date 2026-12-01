@@ -29,6 +29,7 @@ from simulated_annealing import SimulatedAnnealing
 from problema_rainhas import ProblemaRainhas
 from hill_climbing import HillClimbing
 from hill_climbing_estocastico import HillClimbingEstocastico
+from hill_climbing_um_sucessor import HillClimbingUmSucessor
 from hill_climbing_reinicio import HillClimbingReinicioAleatorio
 
 ESTADO_INICIAL = (4, 1, 0, 4, 6, 6, 5, 2)
@@ -41,10 +42,13 @@ HillClimbing(problema).resolver(mostrar=True)
 print("=== Hill-Climbing estocástico ===\n")
 HillClimbingEstocastico(problema, Random(0)).resolver(mostrar=True)
 
+print("=== Hill-Climbing estocástico 1 Sucessor ===\n")
+HillClimbingUmSucessor(problema, Random(0)).resolver(mostrar=True)
+
 print("=== Hill-Climbing com reinício aleatório ===\n")
 HillClimbingReinicioAleatorio(problema, num_reinicios=9).resolver(mostrar=True)
 
 print("=== Simulated Annealing ===\n")
 random.seed(31)
 agenda = lambda t: 10.0 * (0.99 ** t)
-SimulatedAnnealing(problema, fT=agenda, tmax=1000).resolver(mostrar=True)
+#SimulatedAnnealing(problema, fT=agenda, tmax=1000).resolver(mostrar=True)

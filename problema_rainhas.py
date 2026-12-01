@@ -2,7 +2,7 @@
 ## Classe ProblemaRainhas
 ###################################################################################
 # Problema das N-rainhas: dispor N rainhas num tabuleiro NxN sem que se ataquem.
-# Tem a mesma interface do Problema (estado_inicial, sucessores, avaliar).
+# Herda de Problema e redefine o que é específico das rainhas.
 #
 # Estado: tuplo com uma rainha por coluna, em que estado[c] é a linha da rainha da
 # coluna c. Assim não há conflitos nas colunas e o espaço de estados é menor.
@@ -13,6 +13,9 @@
 # - n: tamanho do tabuleiro (por omissão, 8).
 # - estado_inicial: configuração de partida; se não for dada, é aleatória.
 # - rng: gerador de números aleatórios, para o estado inicial ser repetível.
+#
+# gerar_estado_inicial()
+# Devolve uma configuração aleatória (uma linha ao acaso por coluna).
 #
 # conflitos(estado)
 # Conta os pares de rainhas que se atacam (mesma linha ou mesma diagonal).
@@ -27,8 +30,10 @@
 # solucao(estado)
 # Verdadeiro se não houver conflitos.
 #
-# mostrar(estado)
-# Escreve no terminal a sequência de posições, os conflitos e o tabuleiro.
+# mostrar(estado, iteracao=None, T=None)
+# Escreve a sequência de posições, os conflitos e o tabuleiro; com iteracao e T
+# acrescenta-os à primeira linha.
+#
 ###################################################################################
 # Fontes:
 #   MORGADO, Luis; Raciocínio automático - Parte 4.pdf, ISEL 2026
@@ -41,10 +46,6 @@ from problema import Problema
 
 
 class ProblemaRainhas(Problema):
-    """
-    Problema das N-rainhas: dispor N rainhas num tabuleiro NxN sem ataques.
-    
-    """
 
     def __init__(self, n=8, estado_inicial=None, rng=None):
         self.n = n
@@ -81,10 +82,6 @@ class ProblemaRainhas(Problema):
         prefixo = f"Iteração {iteracao:4d} | " if iteracao is not None else ""
         sufixo = f" | T: {T:.4f}" if T is not None else ""
         print(f"{prefixo}posições: {list(estado)} | conflitos: {self.conflitos(estado)}{sufixo}")
-        for linha in range(self.n):
-            print(" ".join("♛" if estado[c] == linha else "·" for c in range(self.n)))
-        print()
-        print(f"posições: {list(estado)}   conflitos: {self.conflitos(estado)}")
         for linha in range(self.n):
             print(" ".join("♛" if estado[c] == linha else "·" for c in range(self.n)))
         print()

@@ -1,83 +1,69 @@
 ###################################################################################
 ##  Classe ProblemaCaixeiroViajante
 ###################################################################################
-# A classe ProblemaCaixeiroViajante especifica o Problema do Caixeiro-Viajante (TSP)
-# para dez cidades, derivando da classe base Problema.
-# O objectivo consiste em encontrar o circuito fechado de menor distância total
-# que visite cada cidade exactamente uma vez e regresse ao ponto de partida.
-# A representação de cada estado é dada por uma permutação dos índices das 10 cidades.
-# Como os algoritmos de procura local maximizam a função objectivo, a função avaliar()
-# devolve o valor negativo da distância euclidiana total do circuito.
-# Os estados vizinhos são gerados dinamicamente através do operador de vizinhança 2-opt
-# (inversão de subsequências do percurso).
+# Problema do Caixeiro-Viajante (TSP): encontrar o circuito fechado de menor
+# distância que visita cada cidade exactamente uma vez e regressa à cidade de partida.
+# Herda de Problema e redefine o que é específico do caixeiro viajante.
+#
+# Estado: tuplo com uma permutação dos índices das cidades; a ordem do tuplo é a
+# ordem do percurso, e a última cidade liga de volta à primeira.
+#
+# Como as procuras maximizam a função de avaliação, avaliar() devolve o negativo da
+# distância total: quanto menor o percurso, maior o valor.
+#
 ###################################################################################
 # __init__
-# - estado_inicial: Permutação inicial opcional das cidades. Se omitido, assume
-#   a sequência por omissão [0, 1, ..., 9]. Invoca o construtor da classe base Problema.
-# - rng: Gerador de números aleatórios (módulo random por omissão).
+# - cidades: tuplo com as cidades do problema, cada uma como (nome, (x, y)).
+#   O índice de cada cidade nesse tuplo é o que aparece nos estados.
+# - estado_inicial: percurso de partida; se não for dado, é a ordem das cidades
+#   (0, 1, 2, ...).
+# - rng: gerador de números aleatórios, para os estados iniciais serem repetíveis.
 #
 # gerar_estado_inicial()
-# Gera e devolve uma nova permutação aleatória de cidades para suportar algoritmos
-# com reinício aleatório (Random Restart).
+# Devolve um percurso aleatório (uma permutação das cidades). É usado nos reinícios
+# do Hill-Climbing com reinício aleatório.
 #
-# distancia()
-# Calcula a distância euclidiana total percorrida no circuito fechado fornecido.
+# distancia(estado)
+# Calcula a distância euclidiana total do circuito fechado dado por estado.
 #
-# avaliar()
-# Devolve o negativo da distância total (para transformar a minimização da distância
-# numa maximização da função de avaliação).
+# avaliar(estado)
+# Devolve o negativo da distância total (transforma a minimização da distância
+# numa maximização).
 #
-# sucessores()
-# Gera a lista de estados vizinhos através do operador 2-opt (inverte todas as
-# sub-sequências possíveis entre dois índices do percurso).
+# sucessores(estado)
+# Gera os estados vizinhos com o operador 2-opt: inverte cada sub-sequência do
+# percurso entre dois índices (a cidade na posição 0 mantém-se). Para N cidades dá
+# (N - 2) x (N - 1) / 2 sucessores, ou seja, 36 com 10 cidades.
 #
-# mostrar_estado()
-# Formata e imprime na consola o percurso actual, a distância, a iteração e,
-# se disponível, a temperatura T (útil para acompanhamento do arrefecimento simulado).
+# mostrar(estado, iteracao=None, T=None)
+# Escreve o percurso, a distância e, se existirem, a iteração e a temperatura T.
 #
+# Nota: o problema não tem solucao() própria; usa a da base (sempre False), porque
+# não se conhece à partida o circuito óptimo.
 ###################################################################################
-# Fontes: 
+# Fontes:
 #    MORGADO, Luis, Raciocínio automático - Parte 4.pdf, ISEL 2026
 #    MORGADO, Luis, Raciocínio automático - Parte 5.pdf, ISEL 2026
-#    MORGADO, Luis, Racionalidade limitada - Parte 1.pdf, ISEL 2026
 #    Claude: Debugging
 ###################################################################################
-
-import math
-import random
-
-from problema import Problema
 
 import math
 from problema import Problema
 
 
 class ProblemaCaixeiroViajante(Problema):
-    """Otimiza um circuito fechado que visita uma vez cada uma de dez cidades."""
 
-    CIDADES = (
-        ("C0", (0, 0)),
-        ("C1", (1, 5)),
-        ("C2", (2, 2)),
-        ("C3", (3, 7)),
-        ("C4", (4, 1)),
-        ("C5", (5, 5)),
-        ("C6", (6, 2)),
-        ("C7", (7, 7)),
-        ("C8", (8, 1)),
-        ("C9", (9, 4)),
-    )
-
-    def __init__(self, estado_inicial=None, rng=None):
+    def __init__(self, cidades, estado_inicial=None, rng=None):
+        self.cidades = cidades
         inicial = (
             tuple(estado_inicial)
             if estado_inicial is not None
-            else tuple(range(len(self.CIDADES)))
+            else tuple(range(len(cidades)))
         )
         super().__init__(inicial, rng=rng)
 
     def gerar_estado_inicial(self):
-        estado = list(range(len(self.CIDADES)))
+        estado = list(range(len(self.cidades)))
         self.rng.shuffle(estado)
         return tuple(estado)
 
@@ -85,8 +71,8 @@ class ProblemaCaixeiroViajante(Problema):
         distancia_total = 0.0
         n = len(estado)
         for i in range(n):
-            pos_a = self.CIDADES[estado[i]][1]
-            pos_b = self.CIDADES[estado[(i + 1) % n]][1]
+            pos_a = self.cidades[estado[i]][1]
+            pos_b = self.cidades[estado[(i + 1) % n]][1]
             distancia_total += math.hypot(pos_a[0] - pos_b[0], pos_a[1] - pos_b[1])
         return distancia_total
 
@@ -106,7 +92,7 @@ class ProblemaCaixeiroViajante(Problema):
         return vizinhos
 
     def mostrar(self, estado, iteracao=None, T=None):
-        nomes_rota = [self.CIDADES[idx][0] for idx in estado]
+        nomes_rota = [self.cidades[idx][0] for idx in estado]
         nomes_rota.append(nomes_rota[0])
         prefixo = f"Iteração {iteracao:4d} | " if iteracao is not None else ""
         sufixo = f" | T: {T:.4f}" if T is not None else ""

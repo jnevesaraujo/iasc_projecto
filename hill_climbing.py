@@ -10,8 +10,9 @@
 # __init__
 # - problema: fornece estado_inicial, sucessores(estado) e avaliar(estado).
 #
-# resolver(mostrar=False)
-# Devolve o estado onde a procura parou. 
+# resolver(mostrar=False, estado_inicial=None)
+# Devolve o estado onde a procura parou. Se estado_inicial for dado, parte dele em
+# vez do estado_inicial do problema (usado pelo reinício aleatório).
 # possui duas diferenças em relação ao pseudo-código:
 # - o valor de partida é o do estado inicial, e não -inf. Com -inf o primeiro passo
 #   aceitava sempre o melhor sucessor, mesmo sendo pior do que o estado inicial;
@@ -27,7 +28,7 @@ class HillClimbing:
         self.problema = problema
         self.iteracoes = 0
 
-    def resolver(self, mostrar=False):
+    def resolver(self, mostrar=False, estado_inicial=None):
         """
         1. function hill_climbing(problema): Estado
             2. estado = problema.estado_inicial
@@ -44,7 +45,7 @@ class HillClimbing:
             13. return estado
         """
         self.iteracoes = 0
-        estado = self.problema.estado_inicial
+        estado = estado_inicial if estado_inicial is not None else self.problema.estado_inicial
         valor_estado = self.problema.avaliar(estado)
         
         if mostrar:
