@@ -1,0 +1,58 @@
+###################################################################################
+## Problema Caixeiro Viajante: demonstração (TSP: Traveling Sales Problem)
+###################################################################################
+# Validação e comparação de algoritmos de procura local e meta-heurísticas
+# aplicados ao Problema do Caixeiro-Viajante para um conjunto de 10 cidades.
+#
+# Executa sequencialmente e compara o desempenho de quatro métodos:
+# 1. Hill-Climbing (Procura local sôfrega)
+# 2. Hill-Climbing Estocástico (Selecção aleatória de vizinhos com melhoria)
+# 3. Hill-Climbing com Reinício Aleatório (Múltiplas procuras a partir de novos estados)
+# 4. Simulated Annealing (Arrefecimento/Têmpera Simulada com aceitação estocástica)
+#
+# Durante a execução de cada método, é apresentada a evolução da rota, da distância
+# total e das iterações decorridas. No final, é gerada uma tabela comparativa sintética
+# com a distância final alcançada e o número de iterações por algoritmo.
+###################################################################################
+# Fontes:
+#   MORGADO, Luis; Raciocínio automático - Parte 4.pdf, ISEL 2026
+#   MORGADO, Luis; Raciocínio automático - Parte 5.pdf, ISEL 2026
+#   Claude: Debugging
+###################################################################################
+
+
+import random
+from random import Random
+
+from hill_climbing import HillClimbing
+from hill_climbing_estocastico import HillClimbingEstocastico
+from hill_climbing_um_sucessor import HillClimbingUmSucessor
+from hill_climbing_reinicio import HillClimbingReinicioAleatorio
+from problema_tsp import ProblemaCaixeiroViajante
+from simulated_annealing import SimulatedAnnealing
+
+problema = ProblemaCaixeiroViajante(rng=Random(23))
+agenda = lambda t: 10.0 * (0.99 ** t)
+
+random.seed(31)
+metodos = [
+    ("Hill-Climbing", HillClimbing(problema)),
+    ("Hill-Climbing estocástico", HillClimbingEstocastico(problema, Random(17))),
+    ("Hill-Climbing estocástico 1 Sucessor", HillClimbingUmSucessor(problema, Random(17))),
+    ("Hill-Climbing com reinício aleatório", HillClimbingReinicioAleatorio(problema, num_reinicios=9)),
+    ("Simulated Annealing", SimulatedAnnealing(problema, fT=agenda, tmax=1000)),
+]
+
+resultados = []
+for nome, procura in metodos:
+    print(f"=== {nome} ===\n")
+    retorno = procura.resolver(mostrar=True)
+    estado = retorno[0] if isinstance(retorno, tuple) and len(retorno) == 2 else retorno
+    resultados.append((nome, estado, problema.distancia(estado), procura.iteracoes))
+    print()
+
+print("=== Comparação final ===")
+print(f"{'Método':36} {'Distância':>12} {'Iterações':>12}  Rota")
+for nome, estado, distancia, iteracoes in resultados:
+    rota = " -> ".join(problema.CIDADES[i][0] for i in estado) + f" -> {problema.CIDADES[estado[0]][0]}"
+    print(f"{nome:36} {distancia:12.3f} {iteracoes:12d}  {rota}")
