@@ -7,8 +7,9 @@
 # Executa sequencialmente e compara o desempenho de quatro métodos:
 # 1. Hill-Climbing (Procura local sôfrega)
 # 2. Hill-Climbing Estocástico (Selecção aleatória de vizinhos com melhoria)
-# 3. Hill-Climbing com Reinício Aleatório (Múltiplas procuras a partir de novos estados)
-# 4. Simulated Annealing (Arrefecimento/Têmpera Simulada com aceitação estocástica)
+# 3. Hill-Climbing Estocástico com Um Sucessor (Primeiro sucessor aleatório que melhora)
+# 4. Hill-Climbing com Reinício Aleatório (Múltiplas procuras a partir de novos estados)
+# 5. Simulated Annealing (Arrefecimento/Têmpera Simulada com aceitação estocástica)
 #
 # Durante a execução de cada método, é apresentada a evolução da rota, da distância
 # total e das iterações decorridas. No final, é gerada uma tabela comparativa sintética
@@ -24,12 +25,12 @@
 import random
 from random import Random
 
-from hill_climbing import HillClimbing
-from hill_climbing_estocastico import HillClimbingEstocastico
-from hill_climbing_um_sucessor import HillClimbingUmSucessor
-from hill_climbing_reinicio import HillClimbingReinicioAleatorio
-from problema_tsp import ProblemaCaixeiroViajante
-from simulated_annealing import SimulatedAnnealing
+from algoritmos.hill_climbing import HillClimbing
+from algoritmos.hill_climbing_estocastico import HillClimbingEstocastico
+from algoritmos.hill_climbing_um_sucessor import HillClimbingUmSucessor
+from algoritmos.hill_climbing_reinicio import HillClimbingReinicioAleatorio
+from problemas.problema_tsp import ProblemaCaixeiroViajante
+from algoritmos.simulated_annealing import SimulatedAnnealing
 
 CIDADES = (
         ("C0", (0, 0)),
@@ -42,7 +43,6 @@ CIDADES = (
         ("C7", (7, 7)),
         ("C8", (8, 1)),
         ("C9", (9, 4)),
-        ("C10", (6, 10)),
     )
 
 problema = ProblemaCaixeiroViajante(CIDADES, rng=Random(23))

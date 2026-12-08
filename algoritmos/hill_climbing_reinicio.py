@@ -27,7 +27,7 @@
 #   Claude: Debugging
 ###################################################################################
 
-from hill_climbing import HillClimbing
+from algoritmos.hill_climbing import HillClimbing
 
 
 class HillClimbingReinicioAleatorio(HillClimbing):

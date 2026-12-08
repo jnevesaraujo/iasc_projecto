@@ -48,7 +48,7 @@
 ###################################################################################
 
 import math
-from problema import Problema
+from problemas.problema import Problema
 
 
 class ProblemaCaixeiroViajante(Problema):

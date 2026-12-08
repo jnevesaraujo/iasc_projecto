@@ -42,7 +42,7 @@
 
 import random
 
-from problema import Problema
+from problemas.problema import Problema
 
 
 class ProblemaRainhas(Problema):
