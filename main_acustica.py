@@ -28,14 +28,14 @@
 
 from random import Random
 
-from sala import Sala
-from tracador_raios import TracadorRaios
-from problema_acustica import ProblemaAcustica
-from hill_climbing import HillClimbing
-from hill_climbing_estocastico import HillClimbingEstocastico
-from hill_climbing_um_sucessor import HillClimbingUmSucessor
-from hill_climbing_reinicio import HillClimbingReinicioAleatorio
-from simulated_annealing import SimulatedAnnealing
+from app.sala import Sala
+from app.tracador_raios import TracadorRaios
+from problemas.problema_acustica import ProblemaAcustica
+from algoritmos.hill_climbing import HillClimbing
+from algoritmos.hill_climbing_estocastico import HillClimbingEstocastico
+from algoritmos.hill_climbing_um_sucessor import HillClimbingUmSucessor
+from algoritmos.hill_climbing_reinicio import HillClimbingReinicioAleatorio
+from algoritmos.simulated_annealing import SimulatedAnnealing
 
 SEMENTE = 3
 
