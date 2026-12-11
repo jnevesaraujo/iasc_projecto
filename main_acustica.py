@@ -39,7 +39,19 @@ from algoritmos.simulated_annealing import SimulatedAnnealing
 
 SEMENTE = 3
 
-sala = Sala(8, 6, 1.0, fonte=(1.5, 3.0), ouvintes=[(5.5, 2.0), (6.0, 4.5), (4.0, 1.0)])
+# Definição da sala, fonte e ouvintes
+
+sala_largura = 8.0
+sala_altura = 6.0
+comprimento_troco = 1.0
+
+fonte1 = (1.5, 3.0)
+# Definição dos ouvintes 1, 2, 3 (x, y)
+o1 = (5.5, 2.0)
+o2 = (6.0, 4.5)
+o3 = (4.0, 1.0)
+
+sala = Sala(sala_largura, sala_altura, comprimento_troco, fonte=fonte1, ouvintes=[o1, o2, o3])
 tracador = TracadorRaios(sala)
 problema = ProblemaAcustica(tracador, t60_alvo=0.8, max_paineis=8, tolerancia=0.02, rng=Random(SEMENTE))
 agenda = lambda t: 0.15 * (0.995 ** t)

@@ -36,7 +36,8 @@
 # intervalo, devolve tempo_max.
 ###################################################################################
 # Fontes:
-#   KROKSTAD, A.; STRØM, S.; SØRSDAL, S.; Calculating the acoustical room response by the use of a ray tracing technique, J. Sound Vib. 8(1), 1968
+#   KROKSTAD, A.; STRØM, S.; SØRSDAL, S.; Calculating the acoustical room response 
+#   by the use of a ray tracing technique, J. Sound Vib. 8(1), 1968
 #   SCHROEDER, M. R.; New Method of Measuring Reverberation Time, JASA 37(3), 1965
 #   Claude: Debugging
 ###################################################################################

@@ -11,9 +11,9 @@
 # da cache de avaliações.
 #
 # Motivação do problema foi inspirada num trabalho de licenciatura da UC Comunicação 
-# e Processamento de Sinais (professor André Lourenço) que abordava o estudo da 
-# reverberação em salas com várias fontes e ouvintes, e a optimização da posição 
-# das fontes para atingir um T60 desejado.
+# e Processamento de Sinais (professor André Lourenço e professor Joel Paulo) 
+# que abordava o estudo da reverberação em salas com várias fontes e ouvintes, 
+# e a optimização da posição das fontes para atingir um T60 desejado.
 #
 # Após pesquisa bibliográfica, o problema foi adaptado para a optimização da posição 
 # de painéis absorventes, com base em modelos acústicos geométricos e métodos de optimização.
@@ -64,6 +64,9 @@
 #
 #   JONES, Oscar; PICINALI, Lorenzo; A preliminary study toward the automation 
 #   of the placement of absorbing surfaces in different spaces, Forum Acusticum, 2023
+#
+#   PAULO, Joel; Som – geração e propagação, CPS – Comunicação e Processamento de Sinais,
+#   Laboratório de Áudio e Acústica (LAA), ISEL-ADEETC, 2024
 #
 #   MORGADO, Luis; Raciocínio automático - Parte 4.pdf, ISEL 2026
 #   Claude: Debugging
